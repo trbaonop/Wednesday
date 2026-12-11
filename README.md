@@ -1,6 +1,6 @@
 # Wednesday — Bo mạch phần cứng ESP32-S3 chạy Local AI hoàn toàn Offline
 
-**Wednesday** là dự án thiết kế phần cứng mở (Open-Source Hardware) xây dựng trên **KiCad 10** (PCB **4 lớp**, kích thước nhỏ gọn **86 × 50 mm**), phát triển tương thích với firmware trợ lý giọng nói offline **[iamankushpandit/esp_ai](https://github.com/iamankushpandit/esp_ai)** (*Ivy AI*).
+**Wednesday** là dự án thiết kế phần cứng mở (Open-Source Hardware) xây dựng trên **KiCad 10** (PCB **4 lớp**, kích thước nhỏ gọn **86 × 50 mm**), phát triển tương thích với firmware trợ lý giọng nói offline
 
 Thiết bị có khả năng **nghe – suy nghĩ – trả lời hoàn toàn cục bộ trên vi điều khiển ESP32-S3** mà không cần kết nối Cloud hay máy chủ ngoài:
 - **Wake Word:** Espressif WakeNet9 (*"Hey Ivy"*)
