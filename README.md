@@ -1,6 +1,6 @@
-# wednesday — Bo mạch phần cứng ESP32-S3 chạy Local AI hoàn toàn Offline
+# Wednesday — Bo mạch phần cứng ESP32-S3 chạy Local AI hoàn toàn Offline
 
-**wenesday** là dự án thiết kế phần cứng mở (Open-Source Hardware) xây dựng trên **KiCad 10** (PCB **4 lớp**, kích thước nhỏ gọn), tương thích trực tiếp với firmware trợ lý giọng nói offline **
+**Wednesday** là dự án thiết kế phần cứng mở (Open-Source Hardware) xây dựng trên **KiCad 10** (PCB **4 lớp**, kích thước nhỏ gọn **86 × 50 mm**), phát triển tương thích với firmware trợ lý giọng nói offline **[iamankushpandit/esp_ai](https://github.com/iamankushpandit/esp_ai)** (*Ivy AI*).
 
 Thiết bị có khả năng **nghe – suy nghĩ – trả lời hoàn toàn cục bộ trên vi điều khiển ESP32-S3** mà không cần kết nối Cloud hay máy chủ ngoài:
 - **Wake Word:** Espressif WakeNet9 (*"Hey Ivy"*)
@@ -38,8 +38,8 @@ Thiết bị có khả năng **nghe – suy nghĩ – trả lời hoàn toàn c�
 | :--- | :--- | :--- |
 | **Vi điều khiển (MCU)** | `ESP32-S3-WROOM-1-N16R8` | Dual-core Xtensa LX7 240 MHz + tập lệnh Vector PIE, **16 MB Flash**, **8 MB Octal PSRAM** |
 | **Audio Codec** | `ES8311` (QFN-20) | Full-Duplex I2S + I2C (`0x18`), tách vùng mass analog `GNDA` nối 1 điểm qua trở `0Ω` |
-| **Khuếch đại loa & Mic** | `PAM8403D` + Mic Electret 2 chân | Ampli Class-D 3W, điều khiển bật/tắt chống bụp loa qua `PA_EN` (`IO1`), nguồn riêng `+5V` |
-| **Lưu trữ Model AI** | Khe `MicroSD` (SDMMC 1-bit) | Đọc tốc độ cao (`IO38, IO39, IO40`), stream trực tiếp trọng số STT & LLM |
+| **Khuếch đại loa & Mic** | `PAM8403D` + Mic Electret 2 chân | Ampli Class-D 3W, điều khiển bật/tắt chống bụp loa qua `PA_EN` (`IO3`), nguồn riêng `+5V` |
+| **Lưu trữ Model AI** | Khe `MicroSD` (SDMMC 1-bit) | Đọc tốc độ cao (`CLK=IO9, DAT0=IO39, CMD=IO40`), stream trực tiếp trọng số STT & LLM |
 | **Màn hình & Cảm ứng** | Header 14 chân (`2.54 mm`) | Khớp vừa khít module **2.8" TFT SPI `ILI9341` (240×320)** + cảm ứng `XPT2046` dùng chung bus SPI |
 | **Nguồn & Sạc Pin LiPo** | `BQ24090DGQ` + Power-Path (`AO3401A`, `SS34`) | Sạc LiPo 1S (~540 mA), **chạy ổn định cả khi có pin lẫn không cắm pin** |
 | **Chuyển đổi điện áp** | Boost `TPS61022` (→ `5V`) + Buck `TLV62569DBV` (→ `3.3V`, `2A`) | Cấp nguồn 5V khỏe cho loa `PAM8403D` và 3.3V dòng cao không sụt áp khi chạy AI |
@@ -65,8 +65,8 @@ Thiết kế theo stackup tiêu chuẩn **`Signal – GND – Power – Signal`*
 | :--- | :--- | :---: | :--- |
 | **Audio I2S (`ES8311`)** | `MCLK / SCLK / ASDOUT / LRCK / DSDIN` | `IO4 / IO5 / IO6 / IO7 / IO8` | Full-duplex I2S |
 | **Audio Control (`I2C`)** | `CCLK (SCL) / CDATA (SDA)` | `IO15 / IO16` | Pull-up `4.7kΩ`, địa chỉ `0x18` (`CE = GNDA`) |
-| **Ampli Loa (`PAM8403`)** | `PA_EN (~SHDN)` | `IO1` | Pull-down `10kΩ` |
-| **MicroSD (`SDMMC 1-bit`)** | `CLK / DAT0 / CMD` | `IO38 / IO39 / IO40` | Pull-up `10kΩ` trên `DAT0, CMD, DAT3` |
+| **Ampli Loa (`PAM8403`)** | `PA_EN (~SHDN)` | `IO3` | Pull-down `10kΩ` *(đổi từ `IO1` để tối ưu layout)* |
+| **MicroSD (`SDMMC 1-bit`)** | `CLK / DAT0 / CMD` | `IO9 / IO39 / IO40` | Pull-up `10kΩ` trên `DAT0, CMD, DAT3` *(đổi `CLK` từ `IO38` sang `IO9`)* |
 | **Màn hình `ILI9341` (SPI)** | `CS / MOSI / SCK / MISO / DC / LED` | `IO10 / IO11 / IO12 / IO13 / IO46 / IO45` | `IO45` có pull-down `10kΩ` |
 | **Cảm ứng `XPT2046` (SPI)** | `T_CS / T_IRQ` | `IO21 / IO17` | Dùng chung `SCK/MOSI/MISO`, `T_CS` có pull-up `10kΩ` |
 | **USB Native** | `USB_D- / USB_D+` | `IO19 / IO20` | Qua IC bảo vệ ESD `USBLC6-2SC6` |
@@ -79,7 +79,7 @@ Thiết kế theo stackup tiêu chuẩn **`Signal – GND – Power – Signal`*
 ## Cấu trúc thư mục
 
 ```text
-wenesday/
+Wednesday/
 ├── javit.kicad_pro     # File dự án KiCad 10
 ├── javit.kicad_sch     # Sơ đồ nguyên lý (Schematic)
 ├── javit.kicad_pcb     # Thiết kế PCB 4 lớp (86 × 50 mm)
@@ -96,8 +96,11 @@ wenesday/
 
 1. Tải mã nguồn firmware từ **[iamankushpandit/esp_ai](https://github.com/iamankushpandit/esp_ai)**.
 2. Cài đặt **ESP-IDF** (phiên bản theo yêu cầu của repo gốc).
-3. Chép các file model AI (STT Conformer, Tiny LLM GGUF/CRDP, TTS) vào thẻ nhớ **MicroSD** (định dạng FAT32) và cắm vào khe `J1`.
-4. Cắm cáp **USB-C** vào bo **wenesday** (nhấn giữ `BOOT` + bấm `RESET` nếu cần vào chế độ nạp), sau đó chạy:
+3. Cập nhật **2 chân GPIO đã tối ưu cho layout PCB** trong phần cấu hình chân của `esp_ai` trước khi build:
+   - `SD_CLK`: **`GPIO 9`** *(thay cho `GPIO 38`)*
+   - `PA_EN` (Audio Amp Enable): **`GPIO 3`** *(thay cho `GPIO 1`)*
+4. Chép các file model AI (STT Conformer, Tiny LLM GGUF/CRDP, TTS) vào thẻ nhớ **MicroSD** (định dạng FAT32) và cắm vào khe `J1`.
+5. Cắm cáp **USB-C** vào bo **Wednesday** (nhấn giữ `BOOT` + bấm `RESET` nếu cần vào chế độ nạp), sau đó chạy:
    ```bash
    idf.py set-target esp32s3
    idf.py build flash monitor
@@ -108,4 +111,4 @@ wenesday/
 ## Tham khảo & Bản quyền
 
 - Firmware & kiến trúc Local AI tham khảo từ **[iamankushpandit/esp_ai](https://github.com/iamankushpandit/esp_ai)** và sơ đồ chân chuẩn **Freenove FNK0104B**.
-- Dự án phần cứng **wenesday** được chia sẻ theo giấy phép **MIT License**.
+- Dự án phần cứng **Wednesday** được chia sẻ theo giấy phép **MIT License**.
